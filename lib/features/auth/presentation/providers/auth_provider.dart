@@ -31,13 +31,16 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> submitLoginUser(String email, String password) async {
+  Future<void> submitLoginUser(String email, String password, {required String captchaToken,}) async {
     if (email.isEmpty || password.isEmpty) {
       throw EmptyFieldsException('Email and password cannot be empty');
     }
 
     if (!RegexHelper.isValidEmail(email)) {
       throw InvalidEmailFormatException('Invalid email format');
+    }
+    if (captchaToken.isEmpty ) {
+      throw EmptyFieldsException('Captcha Validation is required');
     }
 
     // establecer carga inicial y act la ui
@@ -46,7 +49,7 @@ class AuthProvider extends ChangeNotifier {
 
     try {
       // recibimos el token y id de signIn
-      final authResponse = await authRepository.signIn(email, password);
+      final authResponse = await authRepository.signIn(email, password,captchaToken: captchaToken,);
       final token = authResponse.token;
       final id = authResponse.id;
       // guardar el token en el estado global y en SharedPreferences

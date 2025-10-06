@@ -12,6 +12,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_easy_recaptcha_v2/flutter_easy_recaptcha_v2.dart';
 
 class LoginScreen extends StatefulWidget {
   static const String name = "login_screen";
@@ -28,27 +29,63 @@ class _LoginScreenState extends State<LoginScreen> {
 
   // el mounted es para verificar que el estado del widget este
   // monstado en el arbol ya que se va a interacturar con el contexto
-  Future<void> onSubmitLogin() async {
-    final email = _emailController.text;
-    final password = _passwordController.text;
 
-    // acceso al provider para llamar a la funcion
+  Future<void> _doLoginWithCaptcha(String token) async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text.trim();
+
     final authProvider = context.read<AuthProvider>();
 
     try {
-      await authProvider.submitLoginUser(email.trim(), password.trim());
-
+      await authProvider.submitLoginUser(
+        email,
+        password,
+        captchaToken: token,
+      );
       if (!mounted) return;
-
       context.go('/home');
     } catch (e) {
       if (!mounted) return;
-      // mostrar un dialog perzonalizado para cada exception
       final dialog = getErrorDialog(context, e as Exception);
       showErrorDialog(context, dialog);
     }
   }
 
+  void _showRecaptchaBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      isDismissible: false,
+      backgroundColor: Colors.white,
+      isScrollControlled: true,
+      context: context,
+      builder: (BuildContext context) {
+        return SizedBox(
+          height: 700,
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.topRight,
+                child: IconButton(
+                  icon: const Icon(Icons.close, weight: 20),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
+              SizedBox(
+                height: 600,
+                child: RecaptchaV2(
+                  apiKey: "6LdqhN0rAAAAAEJlew4ERsGId5TECxFCEj5NhR9W",
+                  onVerifiedSuccessfully: (token) async {
+                    // ✅ Usuario verificado por Google, ya tienes el token
+                    if (Navigator.canPop(context)) Navigator.pop(context);
+                    await _doLoginWithCaptcha(token);
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
   @override
   Widget build(BuildContext context) {
     final double containerHeight = MediaQuery.of(context).size.height * 0.25;
@@ -111,7 +148,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 30),
                         ElevatedButton(
                           onPressed: () {
-                            onSubmitLogin();
+                            if (_emailController.text.trim().isEmpty || _passwordController.text.trim().isEmpty) {
+                              return;
+                            }
+                            _showRecaptchaBottomSheet(context);
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor:

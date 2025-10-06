@@ -14,8 +14,8 @@ class AuthRepositoryImpl implements AuthRepository {
   /// Inicia sesión de un usuario con el [email] y [password].
   /// Devuelve un [LoginResponse] con los detalles de autenticación.
   @override
-  Future<LoginResponse> signIn(String email, String password) {
-    return datasource.signIn(email, password);
+  Future<LoginResponse> signIn(String email, String password, {required String captchaToken}) {
+    return datasource.signIn(email, password, captchaToken: captchaToken);
   }
 
   /// Registra un nuevo [user].

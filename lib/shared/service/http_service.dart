@@ -9,7 +9,7 @@ class HttpService {
   HttpService()
       : dio = Dio(
           BaseOptions(
-            baseUrl: Environment.baseUrl,
+            baseUrl: getBaseUrl(),
           ),
         ) {
     dio.interceptors.add(InterceptorsWrapper(

@@ -29,6 +29,7 @@ environment:
 # versions available, run `flutter pub outdated`.
 dependencies:
   animate_do: ^3.3.4
+  flutter_easy_recaptcha_v2: ^0.1.0
   cupertino_icons: ^1.0.6
   dio: ^5.7.0
   fl_chart: ^0.69.0

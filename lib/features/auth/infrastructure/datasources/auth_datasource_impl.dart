@@ -17,10 +17,11 @@ class AuthDatasourceImpl extends HttpService implements AuthDatasource {
   /// Retorna un [LoginResponse] con el token de autenticación y el ID del usuario.
   /// Lanza [SignInFailedException] si ocurre algún error en el inicio de sesión.
   @override
-  Future<LoginResponse> signIn(String email, String password) async {
+  Future<LoginResponse> signIn(String email, String password, {required String captchaToken}) async {
     final requestBody = jsonEncode({
       'email': email,
       'password': password,
+      'captchaToken': captchaToken,
     });
 
     try {
